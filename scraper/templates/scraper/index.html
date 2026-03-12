@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LeadPulse — Business Lead Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --green:      #16a34a;
+  --green-dark: #15803d;
+  --green-bg:   #f0fdf4;
+  --green-line: #bbf7d0;
+  --red:        #dc2626;
+  --red-bg:     #fef2f2;
+  --amber:      #d97706;
+  --amber-bg:   #fffbeb;
+  --blue:       #2563eb;
+  --gray-50:    #f9fafb;
+  --gray-100:   #f3f4f6;
+  --gray-200:   #e5e7eb;
+  --gray-300:   #d1d5db;
+  --gray-400:   #9ca3af;
+  --gray-500:   #6b7280;
+  --gray-600:   #4b5563;
+  --gray-700:   #374151;
+  --gray-800:   #1f2937;
+  --gray-900:   #111827;
+  --white:      #ffffff;
+  --shadow-sm:  0 1px 2px rgba(0,0,0,.06);
+  --shadow:     0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:  0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+  --radius:     10px;
+}
+
+body {
+  background: var(--gray-50);
+  color: var(--gray-800);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ── Top nav ── */
+nav {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+  padding: 0 32px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-icon {
+  width: 32px; height: 32px;
+  background: var(--green);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.nav-title { font-weight: 700; font-size: 15px; color: var(--gray-900); }
+.nav-badge {
+  background: var(--green-bg);
+  color: var(--green-dark);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  border: 1px solid var(--green-line);
+}
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+#global-status {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--gray-500);
+}
+.status-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--gray-300);
+}
+.status-dot.running { background: var(--green); animation: blink 1.2s infinite; }
+.status-dot.done    { background: var(--green); }
+.status-dot.error   { background: var(--red); }
+.status-dot.cancelled { background: var(--amber); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ── Layout ── */
+.container { max-width: 1280px; margin: 0 auto; padding: 28px 32px; }
+.layout { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+
+/* ── Card ── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--gray-100);
+  display: flex; align-items: center; gap: 8px;
+}
+.card-header-icon {
+  width: 28px; height: 28px;
+  background: var(--gray-100);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.card-header h2 {
+  font-size: 13px; font-weight: 600; color: var(--gray-900);
+}
+.card-header p {
+  font-size: 11px; color: var(--gray-400); margin-left: auto;
+}
+.card-body { padding: 20px; }
+
+/* ── Form elements ── */
+.form-group { margin-bottom: 16px; }
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gray-600);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+input[type=text], input[type=number], select {
+  width: 100%;
+  background: var(--white);
+  border: 1px solid var(--gray-300);
+  border-radius: 8px;
+  color: var(--gray-800);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+input:focus, select:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(22,163,74,.12);
+}
+input::placeholder { color: var(--gray-400); }
+
+/* Search pair rows */
+.search-pair {
+  display: grid; grid-template-columns: 1fr 1fr 34px; gap: 8px;
+  align-items: end; margin-bottom: 8px;
+}
+.search-pair label { margin-bottom: 4px; }
+
+.btn-remove {
+  width: 34px; height: 36px; margin-top: 22px;
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: 7px;
+  color: var(--gray-400);
+  cursor: pointer; font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+  flex-shrink: 0;
+}
+.btn-remove:hover { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+
+.btn-add-row {
+  width: 100%;
+  background: none;
+  border: 1px dashed var(--gray-300);
+  border-radius: 8px;
+  color: var(--gray-500);
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 12px;
+  transition: all .15s;
+  margin-bottom: 18px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-add-row:hover { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+
+/* Divider */
+.divider { height: 1px; background: var(--gray-100); margin: 18px 0; }
+
+/* Primary / danger buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap-8px;
+  border: none; border-radius: 8px; cursor: pointer;
+  font-family: 'Inter', sans-serif; font-weight: 600;
+  padding: 10px 18px; font-size: 13px;
+  transition: all .15s; width: 100%;
+}
+.btn-primary {
+  background: var(--green); color: #fff;
+  box-shadow: 0 1px 2px rgba(22,163,74,.25);
+}
+.btn-primary:hover:not(:disabled) { background: var(--green-dark); }
+.btn-primary:disabled { background: var(--gray-200); color: var(--gray-400); cursor: not-allowed; box-shadow: none; }
+.btn-danger {
+  background: var(--red-bg); color: var(--red);
+  border: 1px solid #fecaca;
+  margin-top: 10px;
+}
+.btn-danger:hover { background: #fee2e2; }
+#cancel-btn { display: none; }
+
+/* Progress bar */
+.progress-wrap {
+  height: 4px; background: var(--gray-100); border-radius: 2px;
+  margin-top: 14px; overflow: hidden; display: none;
+}
+.progress-bar {
+  height: 100%; background: var(--green); border-radius: 2px;
+  width: 0; transition: width .3s;
+}
+.progress-bar.indeterminate {
+  width: 35%;
+  animation: slide 1.6s ease-in-out infinite;
+}
+@keyframes slide {
+  0%   { transform: translateX(-200%); }
+  100% { transform: translateX(400%); }
+}
+
+/* Stats row */
+.stats-row {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 8px; margin-top: 16px;
+}
+.stat-box {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  padding: 10px 12px; text-align: center;
+}
+.stat-box .num { font-size: 20px; font-weight: 700; color: var(--gray-900); }
+.stat-box .lbl { font-size: 11px; color: var(--gray-400); margin-top: 1px; }
+.stat-box.green .num { color: var(--green); }
+
+/* ── Terminal ── */
+.terminal-card { display: flex; flex-direction: column; }
+.terminal-titlebar {
+  background: var(--gray-800);
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding: 10px 16px;
+  display: flex; align-items: center; gap: 6px;
+}
+.tdot { width: 12px; height: 12px; border-radius: 50%; }
+.tdot.r { background: #ff5f56; }
+.tdot.y { background: #ffbd2e; }
+.tdot.g { background: #27c93f; }
+.terminal-label {
+  margin-left: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: #9ca3af;
+}
+.terminal-actions { margin-left: auto; display: flex; gap: 8px; }
+.btn-terminal {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 5px;
+  color: #9ca3af; cursor: pointer;
+  font-size: 11px; padding: 3px 10px;
+  transition: all .15s;
+}
+.btn-terminal:hover { background: rgba(255,255,255,.14); color: #e5e7eb; }
+
+#terminal {
+  background: #0f1117;
+  border: 1px solid var(--gray-200);
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-y: auto;
+  padding: 16px 18px;
+  height: 440px;
+  color: #c9d1d9;
+}
+.line          { display: block; }
+.line.phase    { color: #58a6ff; font-weight: 500; }
+.line.success  { color: #3fb950; }
+.line.err      { color: #f85149; }
+.line.warn     { color: #d29922; }
+.line.dim      { color: #484f58; }
+.line.info     { color: #8b949e; }
+
+/* ── Files section ── */
+.section-title {
+  font-size: 13px; font-weight: 600; color: var(--gray-700);
+  margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.section-title .count {
+  background: var(--gray-100); color: var(--gray-500);
+  font-size: 11px; padding: 1px 7px; border-radius: 10px;
+}
+
+.files-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.file-card {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  transition: all .15s;
+}
+.file-card:hover { border-color: var(--green); box-shadow: var(--shadow-md); }
+.file-card.new-file { border-color: var(--green); background: var(--green-bg); }
+.file-icon { font-size: 24px; margin-bottom: 8px; }
+.file-name {
+  font-size: 12px; font-weight: 600; color: var(--gray-800);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+.file-meta { font-size: 11px; color: var(--gray-400); margin-bottom: 12px; }
+.btn-download {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--green); color: #fff;
+  border: none; border-radius: 7px; cursor: pointer;
+  font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600;
+  padding: 7px 14px; text-decoration: none;
+  transition: background .15s;
+}
+.btn-download:hover { background: var(--green-dark); }
+.badge-new {
+  background: var(--green); color: #fff;
+  font-size: 10px; font-weight: 700; padding: 2px 7px;
+  border-radius: 10px; margin-left: 6px;
+  letter-spacing: .04em;
+}
+
+.empty-state {
+  grid-column: 1/-1;
+  text-align: center; padding: 40px 20px;
+  color: var(--gray-400); font-size: 13px;
+}
+.empty-state .icon { font-size: 36px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-icon">⚡</div>
+    <span class="nav-title">LeadPulse</span>
+    <span class="nav-badge">Lead Generation</span>
+  </div>
+  <div class="nav-right">
+    <div id="global-status">
+      <div class="status-dot" id="status-dot"></div>
+      <span id="status-text">Ready</span>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="layout">
+
+    <!-- ── Left panel: Config ── -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">⚙️</div>
+          <h2>Scraper Configuration</h2>
+        </div>
+        <div class="card-body">
+
+          <div class="form-group">
+            <label>Max Pages Per Search</label>
+            <input type="number" id="max-pages" value="5" min="1" max="50"/>
+            <div style="font-size:11px;color:var(--gray-400);margin-top:4px;">~20 results per page · default 5 = ~100 results</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <label style="margin-bottom:10px;display:block;">Search Pairs <span style="font-weight:400;color:var(--gray-400);text-transform:none;letter-spacing:0">(category + city)</span></label>
+
+          <div id="pairs-list">
+            <div class="search-pair">
+              <div>
+                <label>Category</label>
+                <input type="text" class="cat" placeholder="e.g. electricians"/>
+              </div>
+              <div>
+                <label>City</label>
+                <input type="text" class="city" placeholder="e.g. London"/>
+              </div>
+              <button class="btn-remove" onclick="removePair(this)" title="Remove">×</button>
+            </div>
+          </div>
+
+          <button class="btn-add-row" onclick="addPair()">＋ Add another pair</button>
+
+          <button class="btn btn-primary" id="start-btn" onclick="startAll()">
+            ▶&nbsp; Start Scraper
+          </button>
+          <button class="btn btn-danger" id="cancel-btn" onclick="cancelCurrent()">
+            ✕&nbsp; Cancel Process
+          </button>
+
+          <div class="progress-wrap" id="progress-wrap">
+            <div class="progress-bar indeterminate" id="progress-bar"></div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="num" id="stat-records">—</div>
+              <div class="lbl">Records</div>
+            </div>
+            <div class="stat-box green">
+              <div class="num" id="stat-emails">—</div>
+              <div class="lbl">Emails</div>
+            </div>
+            <div class="stat-box">
+              <div class="num" id="stat-phase">—</div>
+              <div class="lbl">Phase</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Right panel: Terminal ── -->
+    <div class="terminal-card">
+      <div class="terminal-titlebar">
+        <div class="tdot r"></div>
+        <div class="tdot y"></div>
+        <div class="tdot g"></div>
+        <span class="terminal-label">scraper output</span>
+        <div class="terminal-actions">
+          <button class="btn-terminal" onclick="clearTerminal()">Clear</button>
+          <button class="btn-terminal" onclick="copyTerminal()">Copy</button>
+        </div>
+      </div>
+      <div id="terminal"><span class="line dim">  Waiting to start — configure your search and click ▶ Start Scraper</span>
+</div>
+    </div>
+
+  </div>
+
+  <!-- ── Files section ── -->
+  <div style="margin-top: 32px;">
+    <div class="section-title">
+      📂 Generated Files
+      <span class="count" id="file-count">{{ files|length }}</span>
+    </div>
+    <div class="files-grid" id="files-grid">
+      {% if files %}
+        {% for f in files %}
+        <div class="file-card">
+          <div class="file-icon">📊</div>
+          <div class="file-name">{{ f.name }}</div>
+          <div class="file-meta">{{ f.size }} &nbsp;·&nbsp; {{ f.modified }}</div>
+          <a class="btn-download" href="/download/{{ f.name }}/">⬇ Download</a>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state" id="empty-msg">
+          <div class="icon">📋</div>
+          No files yet — run a scrape to generate Excel files.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+const terminal  = document.getElementById('terminal');
+const startBtn  = document.getElementById('start-btn');
+const cancelBtn = document.getElementById('cancel-btn');
+const progWrap  = document.getElementById('progress-wrap');
+const progBar   = document.getElementById('progress-bar');
+
+let currentJobId = null;
+let currentES    = null;
+let fileCount    = {{ files|length }};
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function log(text, cls='') {
+  const span = document.createElement('span');
+  span.className = 'line ' + cls;
+  span.textContent = text;
+  terminal.appendChild(span);
+  terminal.appendChild(document.createTextNode('\n'));
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+function classifyLine(text) {
+  if (!text) return 'dim';
+  if (text.includes('PHASE') || text.includes('═') || text.includes('==')) return 'phase';
+  if (text.includes('✓') || text.includes('File saved') || text.includes('Final Summary')) return 'success';
+  if (text.includes('✗') || text.includes('ERROR') || text.includes('FATAL')) return 'err';
+  if (text.includes('⚠') || text.includes('SKIP') || text.includes('no email') || text.includes('Not found')) return 'warn';
+  if (text.includes('->') || text.includes('Scanning')) return 'info';
+  return '';
+}
+
+function setStatus(state, text) {
+  document.getElementById('status-dot').className = 'status-dot ' + state;
+  document.getElementById('status-text').textContent = text;
+}
+
+function extractStats(text) {
+  // Update stats from log lines
+  const recMatch = text.match(/Total listings collected:\s*(\d+)/);
+  if (recMatch) document.getElementById('stat-records').textContent = recMatch[1];
+
+  const emailMatch = text.match(/With email\s*:\s*(\d+)/);
+  if (emailMatch) document.getElementById('stat-emails').textContent = emailMatch[1];
+
+  const phaseMatch = text.match(/PHASE\s*(\d+)/);
+  if (phaseMatch) document.getElementById('stat-phase').textContent = phaseMatch[1] + '/4';
+}
+
+function clearTerminal() { terminal.innerHTML = ''; }
+function copyTerminal()  { navigator.clipboard.writeText(terminal.innerText); }
+
+function setRunning(running) {
+  startBtn.disabled = running;
+  cancelBtn.style.display = running ? 'flex' : 'none';
+  progWrap.style.display  = running ? 'block' : 'none';
+  if (!running) {
+    progBar.className = 'progress-bar';
+    progBar.style.width = '100%';
+    setTimeout(() => { progWrap.style.display = 'none'; }, 800);
+  }
+}
+
+// ── Pair management ───────────────────────────────────────────────────────────
+function addPair() {
+  const list = document.getElementById('pairs-list');
+  const div  = document.createElement('div');
+  div.className = 'search-pair';
+  div.innerHTML = `
+    <div><label>Category</label><input type="text" class="cat" placeholder="e.g. plumbers"/></div>
+    <div><label>City</label><input type="text" class="city" placeholder="e.g. Manchester"/></div>
+    <button class="btn-remove" onclick="removePair(this)" title="Remove">×</button>`;
+  list.appendChild(div);
+}
+
+function removePair(btn) {
+  const pairs = document.querySelectorAll('.search-pair');
+  if (pairs.length > 1) btn.closest('.search-pair').remove();
+}
+
+// ── Start all searches sequentially ──────────────────────────────────────────
+function startAll() {
+  const pairs = [];
+  document.querySelectorAll('.search-pair').forEach(row => {
+    const cat  = row.querySelector('.cat').value.trim();
+    const city = row.querySelector('.city').value.trim();
+    if (cat && city) pairs.push({ category: cat, city });
+  });
+  if (!pairs.length) { alert('Please fill in at least one category + city.'); return; }
+
+  const maxPages = parseInt(document.getElementById('max-pages').value) || 5;
+  terminal.innerHTML = '';
+  document.getElementById('stat-records').textContent = '—';
+  document.getElementById('stat-emails').textContent  = '—';
+  document.getElementById('stat-phase').textContent   = '—';
+  cancelInFlight = false;
+  cancelBtn.disabled = false;
+  cancelBtn.textContent = '✕\u00a0 Cancel Process';
+  setRunning(true);
+  setStatus('running', 'Scraping in progress...');
+  runPair(pairs, 0, maxPages);
+}
+
+function runPair(pairs, idx, maxPages) {
+  if (idx >= pairs.length) {
+    setRunning(false);
+    setStatus('done', `Done — ${pairs.length} search(es) completed`);
+    log('', '');
+    log('  ✓ All searches completed successfully!', 'success');
+    return;
+  }
+  const { category, city } = pairs[idx];
+  log('', '');
+  log(`  [${ idx+1 }/${ pairs.length }]  ${category.toUpperCase()} → ${city.toUpperCase()}`, 'phase');
+  log('  ' + '─'.repeat(54), 'dim');
+
+  fetch('/start/', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': getCookie('csrftoken'),
+    },
+    body: JSON.stringify({ category, city, max_pages: maxPages }),
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.error) {
+      log('  ERROR: ' + data.error, 'err');
+      setRunning(false);
+      setStatus('error', data.error);
+      return;
+    }
+    currentJobId = data.job_id;
+    openStream(data.job_id, () => runPair(pairs, idx + 1, maxPages));
+  })
+  .catch(err => {
+    log('  Network error: ' + err, 'err');
+    setRunning(false);
+    setStatus('error', 'Network error');
+  });
+}
+
+// ── SSE stream ────────────────────────────────────────────────────────────────
+function openStream(jobId, onDone) {
+  if (currentES) { currentES.close(); currentES = null; }
+
+  let connected = false;
+  let done      = false;
+
+  const es = new EventSource('/stream/' + jobId + '/');
+  currentES = es;
+
+  es.onopen = function() {
+    connected = true;
+    log('  Live output stream connected...', 'dim');
+  };
+
+  es.onmessage = function(event) {
+    let msg;
+    try { msg = JSON.parse(event.data); } catch(e) { return; }
+
+    if (msg.type === 'ping') return;
+
+    if (msg.type === 'connected') {
+      connected = true;
+      return;
+    }
+
+    if (msg.type === 'log') {
+      extractStats(msg.text);
+      log(msg.text, classifyLine(msg.text));
+    }
+    else if (msg.type === 'done') {
+      done = true;
+      log('', '');
+      log('  ✓ File created: ' + msg.filename, 'success');
+      es.close(); currentES = null;
+      addFileCard(msg.filename);
+      onDone();
+    }
+    else if (msg.type === 'error') {
+      done = true;
+      log('  ✗ Error: ' + msg.text, 'err');
+      setRunning(false);
+      setStatus('error', msg.text);
+      es.close(); currentES = null;
+    }
+    else if (msg.type === 'cancelled') {
+      done = true;
+      log('', '');
+      log('  ⚠  Process was cancelled.', 'warn');
+      setRunning(false);
+      setStatus('cancelled', 'Cancelled');
+      es.close(); currentES = null;
+    }
+  };
+
+  // onerror fires when connection drops — only show message, never auto-cancel
+  es.onerror = function(e) {
+    if (done) return; // already finished cleanly
+    // Django dev server can drop SSE after each chunk — just reconnect silently
+    es.close();
+    currentES = null;
+    if (!done) {
+      log('  ⚡ Reconnecting stream...', 'dim');
+      setTimeout(() => {
+        if (!done) openStream(jobId, onDone);
+      }, 1500);
+    }
+  };
+}
+
+// ── Cancel ────────────────────────────────────────────────────────────────────
+let cancelInFlight = false;
+function cancelCurrent() {
+  if (!currentJobId || cancelInFlight) return;
+  if (!confirm('Cancel the current scrape process?')) return;
+  cancelInFlight = true;
+  fetch('/cancel/' + currentJobId + '/', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': getCookie('csrftoken') },
+  })
+  .then(r => r.json())
+  .then(() => {
+    log('  ⚠  Cancel signal sent — waiting for process to stop...', 'warn');
+    setStatus('cancelled', 'Cancelling...');
+    cancelBtn.disabled = true;
+    cancelBtn.textContent = '⏳  Cancelling...';
+  })
+  .catch(() => { cancelInFlight = false; });
+}
+
+// ── Add file card ─────────────────────────────────────────────────────────────
+function addFileCard(filename) {
+  const empty = document.getElementById('empty-msg');
+  if (empty) empty.remove();
+
+  // Remove duplicate
+  document.querySelectorAll('.file-card').forEach(c => {
+    if (c.querySelector('.file-name')?.textContent === filename) c.remove();
+  });
+
+  const now = new Date().toLocaleDateString('en-GB', {
+    day:'2-digit', month:'short', year:'numeric',
+    hour:'2-digit', minute:'2-digit'
+  });
+
+  const card = document.createElement('div');
+  card.className = 'file-card new-file';
+  card.innerHTML = `
+    <div class="file-icon">📊</div>
+    <div class="file-name">${filename} <span class="badge-new">NEW</span></div>
+    <div class="file-meta">Just created &nbsp;·&nbsp; ${now}</div>
+    <a class="btn-download" href="/download/${filename}/">⬇ Download</a>`;
+
+  const grid = document.getElementById('files-grid');
+  grid.insertBefore(card, grid.firstChild);
+
+  fileCount++;
+  document.getElementById('file-count').textContent = fileCount;
+  setTimeout(() => card.classList.remove('new-file'), 4000);
+}
+
+function getCookie(name) {
+  const v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+  return v ? v[2] : '';
+}
+</script>
+</body>
+</html>
