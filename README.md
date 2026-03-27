@@ -1,4 +1,4 @@
-# ⚡ LeadPulse
+#  LeadPulse
 
 > Business lead generation tool — scrapes business directories, harvests emails, and exports clean Excel reports.
 
@@ -8,12 +8,12 @@ Built with Django · Python · openpyxl · BeautifulSoup
 
 ## Features
 
-- 🔍 Scrapes business listings by **category + city**
-- 📧 **3-phase email harvesting** — detail pages → business websites → contact pages
-- 📊 Exports to **Excel with 6 sheets** (All Results, Info Emails, Media Emails, Personal Emails, No Email, Summary)
-- 🖥️ Live terminal output streamed to browser in real time
-- ✕ Cancel button to stop mid-scrape
-- 🗂️ Multiple search pairs in one run
+-  Scrapes business listings by **category + city**
+-  **3-phase email harvesting** — detail pages → business websites → contact pages
+-  Exports to **Excel with 6 sheets** (All Results, Info Emails, Media Emails, Personal Emails, No Email, Summary)
+-  Live terminal output streamed to browser in real time
+-  Cancel button to stop mid-scrape
+-  Multiple search pairs in one run
 
 ---
 
